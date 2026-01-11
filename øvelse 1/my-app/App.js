@@ -1,10 +1,11 @@
 // App.js final 
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { initDatabase } from './storage/database';
 
 import Forside from './screens/Forside';
 import Home from './screens/Home';
@@ -12,10 +13,9 @@ import Country from './screens/Country';
 import Reviews from './screens/Reviews';
 import CountryAdvisories from './screens/CountryAdvisories';
 
-//Maliha har progteret disse skærme til profil og login
 import Login from './screens/Login';
 import Profil from './screens/Profil'; 
-import MyReviews from './screens/myreviews';
+import MyReviews from './screens/MyReviews';
 import Favorites from './screens/favorites';
 
 const Stack = createNativeStackNavigator();
@@ -92,25 +92,47 @@ function AdvisoriesStack() {
   );
 }
 
+function MainTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,                 // vi viser headers inde i de to stacks
+        tabBarActiveTintColor: '#6C63FF',   // matcher din primary
+        tabBarInactiveTintColor: '#777777',
+        tabBarIcon: ({ color, size, focused }) => {
+          let icon = 'ellipse';
+          if (route.name === 'Udforsk') icon = focused ? 'earth' : 'earth-outline';
+          if (route.name === 'Vejledninger') icon = focused ? 'book' : 'book-outline';
+          return <Ionicons name={icon} size={size} color={color} />;
+        },
+      })}
+    >
+      <Tab.Screen name="Udforsk" component={ExploreStack} />
+      <Tab.Screen name="Vejledninger" component={AdvisoriesStack} />
+    </Tab.Navigator>
+  );
+}
+
 export default function App() {
+  useEffect(() => {
+    (async () => {
+      try {
+        await initDatabase();
+        // ensure favorites have userId when using SQLite
+        const { migrateFavoritesToDevice } = await import('./storage/database');
+        await migrateFavoritesToDevice();
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+  }, []);
+
   return (
     <NavigationContainer>
-      <Tab.Navigator
-        screenOptions={({ route }) => ({
-          headerShown: false,                 // vi viser headers inde i de to stacks
-          tabBarActiveTintColor: '#6C63FF',   // matcher din primary
-          tabBarInactiveTintColor: '#777777',
-          tabBarIcon: ({ color, size, focused }) => {
-            let icon = 'ellipse';
-            if (route.name === 'Udforsk') icon = focused ? 'earth' : 'earth-outline';
-            if (route.name === 'Vejledninger') icon = focused ? 'book' : 'book-outline';
-            return <Ionicons name={icon} size={size} color={color} />;
-          },
-        })}
-      >
-        <Tab.Screen name="Udforsk" component={ExploreStack} />
-        <Tab.Screen name="Vejledninger" component={AdvisoriesStack} />
-      </Tab.Navigator>
+      <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Login">
+        <Stack.Screen name="Login" component={Login} />
+        <Stack.Screen name="Main" component={MainTabs} />
+      </Stack.Navigator>
     </NavigationContainer>
   );
 }

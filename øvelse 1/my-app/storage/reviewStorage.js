@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { auth } from '../firebaseConfig';
 
 const KEY_PREFIX = 'reviews:'; // pr. land: reviews:<COUNTRYID>
 const USER_ID_KEY = 'local:userId';
@@ -11,6 +12,12 @@ function normId(countryId) {
 }
 
 export async function getDeviceUserId() {
+  // Prefer Firebase authenticated uid when available
+  try {
+    if (auth && auth.currentUser && auth.currentUser.uid) return auth.currentUser.uid;
+  } catch (e) {
+    // ignore
+  }
   let id = await AsyncStorage.getItem(USER_ID_KEY);
   if (!id) {
     id = uid();

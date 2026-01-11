@@ -4,9 +4,11 @@ import {
   KeyboardAvoidingView, TouchableWithoutFeedback, Keyboard, Platform,
 } from 'react-native';
 import styles from '../styles';
+import { globalStyles } from '../globalstyle';
 import {
-  getReviews, createReview, updateReview, deleteReview, getDeviceUserId,
-} from '../storage/reviewStorage';
+  getReviews, createReview, updateReview, deleteReview, addFavorite, isFavorited, removeFavoriteByReviewId, getFavorites,
+} from '../storage/database';
+import { getDeviceUserId } from '../storage/reviewStorage';
 
 function Stars({ value = 0, onChange, size = 22 }) {
   const arr = [1,2,3,4,5];
@@ -27,6 +29,7 @@ export default function Reviews({ route }) {
   const countryName = route?.params?.countryName || countryId || 'Land';
 
   const [localUserId, setLocalUserId] = useState(null);
+  const [favoriteSet, setFavoriteSet] = useState(new Set());
   const [items, setItems] = useState([]);
   const [avg, setAvg] = useState({ avgUni: 0, avgCountry: 0, total: 0 });
   const [sort, setSort] = useState('newest');
@@ -55,6 +58,10 @@ export default function Reviews({ route }) {
         avgCountry: data.avgCountry || 0,
         total: data.total || 0,
       });
+      // load favorites and build set for quick lookup
+      const favs = await getFavorites();
+      const favSet = new Set(favs.map(f => String(f.reviewId)));
+      setFavoriteSet(favSet);
     } finally {
       setLoading(false);
     }
@@ -117,35 +124,63 @@ export default function Reviews({ route }) {
   const renderItem = ({ item }) => {
     const mine = localUserId && item.userId === localUserId;
     return (
-      <View style={styles.reviewCard}>
-        <View style={styles.reviewHeader}>
-          <Text style={styles.itemTitle}>{item.title}</Text>
-          <Text style={styles.reviewMeta}>
-            {new Date(item.createdAt || Date.now()).toLocaleDateString()}
-          </Text>
-        </View>
+      <View style={[globalStyles.listRow, { flexDirection: 'column', alignItems: 'flex-start' }]}>
+        <View style={{ width: '100%' }}>
+          <View style={styles.reviewHeader}>
+            <Text style={styles.itemTitle}>{item.title}</Text>
+            <Text style={styles.reviewMeta}>{new Date(item.createdAt || Date.now()).toLocaleDateString()}</Text>
+          </View>
 
-        <View style={[styles.row, { gap: 12 }]}>
-          <Text style={styles.reviewMeta}>Universitet:</Text>
-          <Stars value={item.uniRating || 0} />
-          <Text style={styles.reviewMeta}>Land:</Text>
-          <Stars value={item.countryRating || 0} />
-        </View>
+          <View style={[styles.row, { gap: 12 }]}>
+            <Text style={styles.reviewMeta}>Universitet:</Text>
+            <Stars value={item.uniRating || 0} />
+            <Text style={styles.reviewMeta}>Land:</Text>
+            <Stars value={item.countryRating || 0} />
+          </View>
 
-        <Text style={styles.reviewBody}>{item.text}</Text>
+          <Text style={styles.reviewBody}>{item.text}</Text>
 
-        <View style={[styles.row, styles.spaceBetween, { marginTop: 10 }]}>
-          <Text style={styles.reviewMeta}>af {item.userName || 'Anonym'}</Text>
-          {mine && (
-            <View style={styles.row}>
-              <TouchableOpacity style={styles.smallBtn} onPress={() => beginEdit(item)}>
-                <Text style={styles.smallBtnText}>Redigér</Text>
+          <View style={[styles.row, styles.spaceBetween, { marginTop: 10, width: '100%' }]}>
+            <Text style={styles.reviewMeta}>af {item.userName || 'Anonym'}</Text>
+            {mine && (
+              <View style={styles.row}>
+                <TouchableOpacity style={styles.smallBtn} onPress={() => beginEdit(item)}>
+                  <Text style={styles.smallBtnText}>Redigér</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.smallBtn} onPress={() => onDelete(item.id)}>
+                  <Text style={styles.smallBtnText}>Slet</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            {!mine && (
+              <TouchableOpacity
+                style={styles.smallBtn}
+                onPress={async () => {
+                  try {
+                    const idStr = String(item.id);
+                    const fav = favoriteSet.has(idStr);
+                    if (fav) {
+                      await removeFavoriteByReviewId(item.id);
+                      const next = new Set(favoriteSet);
+                      next.delete(idStr);
+                      setFavoriteSet(next);
+                      Alert.alert('Fjern', 'Fjernet fra favoritter');
+                    } else {
+                      await addFavorite(item);
+                      const next = new Set(favoriteSet);
+                      next.add(idStr);
+                      setFavoriteSet(next);
+                      Alert.alert('Favorit', 'Tilføjet til favoritter');
+                    }
+                  } catch (e) {
+                    Alert.alert('Fejl', e.message || 'Kunne ikke opdatere favoritter');
+                  }
+                }}
+              >
+                <Text style={styles.smallBtnText}>{favoriteSet.has(String(item.id)) ? '★ Favorit' : '☆ Favorit'}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.smallBtn} onPress={() => onDelete(item.id)}>
-                <Text style={styles.smallBtnText}>Slet</Text>
-              </TouchableOpacity>
-            </View>
-          )}
+            )}
+          </View>
         </View>
       </View>
     );
@@ -153,7 +188,7 @@ export default function Reviews({ route }) {
 
   const Header = (
     <View style={{ padding: 20, paddingTop: 16 }}>
-      <Text style={[styles.title, { fontSize: 26 }]}>Reviews – {countryName}</Text>
+      <Text style={[globalStyles.titleLarge]}>Reviews – {countryName}</Text>
 
       {avg.total > 0 && (
         <View style={[styles.row, styles.spaceBetween, { marginTop: 6 }]}>

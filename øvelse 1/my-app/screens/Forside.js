@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { auth } from '../firebaseConfig';
 import { globalStyles } from '../globalstyle'; // Ret stien til din fil
 
 export default function Forside({ navigation }) {
@@ -14,7 +15,7 @@ export default function Forside({ navigation }) {
           right: 20,
           padding: 10,
         }}
-        onPress={() => navigation.navigate('Login')}
+        onPress={() => navigation.navigate(auth.currentUser ? 'Profil' : 'Login')}
       >
         <Ionicons name="person-circle" size={32} color="#6C63FF" />
       </Pressable>

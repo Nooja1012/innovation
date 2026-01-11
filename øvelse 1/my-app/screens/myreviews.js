@@ -1,60 +1,93 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
-import { loadMyReviews } from '../storage/storage';
+// c:\Users\nooja\inno\innovation\øvelse 1\my-app\screens\MyReviews.js
+import React, { useState } from 'react';
+import { View, Text, FlatList, StyleSheet, Pressable, Alert } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { getAllMyReviews, deleteReview, removeAllFavoritesByReviewId } from '../storage/database';
+import { globalStyles } from '../globalstyle';
 
 export default function MyReviews() {
   const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => { 
-    (async () => setItems(await loadMyReviews()))(); 
-  }, []);
+  useFocusEffect(
+    React.useCallback(() => {
+      loadReviews();
+    }, [])
+  );
+
+  const loadReviews = async () => {
+    try {
+      setLoading(true);
+      const data = await getAllMyReviews();
+      setItems(data);
+    } catch (error) {
+      console.error('Error loading reviews:', error);
+      Alert.alert('Fejl', 'Kunne ikke hente reviews');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = (item) => {
+    Alert.alert('Slet review', 'Er du sikker?', [
+      { text: 'Annuller', onPress: () => {} },
+      {
+        text: 'Slet',
+            onPress: async () => {
+          try {
+            await deleteReview(item.countryId, item.id);
+            // Fjern alle favoritter tilknyttet dette review
+            await removeAllFavoritesByReviewId(item.id);
+            loadReviews();
+          } catch (error) {
+            Alert.alert('Fejl', error.message || 'Kunne ikke slette review');
+          }
+        },
+      },
+    ]);
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Mine reviews</Text>
-      <FlatList
-        data={items}
-        keyExtractor={r => r.id}
-        ListEmptyComponent={<Text style={styles.emptyText}>Du har ikke skrevet nogen reviews endnu.</Text>}
-        renderItem={({ item }) => (
-          <View style={styles.item}>
-            <Text style={{ fontWeight: '700' }}>{item.title} · {item.country}</Text>
-            <Text>{item.text}</Text>
-            <Text style={styles.rating}> {item.rating}/5</Text>
-            <Text style={{ opacity: 0.6, marginTop: 4 }}>
-              {new Date(item.createdAt).toLocaleString()}
-            </Text>
-          </View>
-        )}
-      />
+    <View style={globalStyles.container}>
+      <Text style={globalStyles.titleLarge}>Mine reviews</Text>
+      {loading ? (
+        <Text style={styles.emptyText}>Indlæser...</Text>
+      ) : (
+        <FlatList
+          data={items}
+          keyExtractor={(r) => String(r.id)}
+          ListEmptyComponent={<Text style={styles.emptyText}>Du har ikke skrevet nogen reviews endnu.</Text>}
+          renderItem={({ item }) => (
+            <View style={globalStyles.listRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={globalStyles.listTitle}>{item.title} · {item.countryId}</Text>
+                <Text style={{ marginTop: 6 }}>{item.text}</Text>
+                <View style={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
+                  <Text style={styles.rating}>🎓 {item.uniRating}/5</Text>
+                  <Text style={[styles.rating, { marginLeft: 12 }]}>🌍 {item.countryRating}/5</Text>
+                  <Text style={[globalStyles.listMeta, { marginLeft: 12 }]}>
+                    {item.createdAt ? new Date(Number(item.createdAt)).toLocaleString('da-DK') : ''}
+                  </Text>
+                </View>
+              </View>
+              <Pressable style={globalStyles.btnDanger} onPress={() => handleDelete(item)}>
+                <Text style={globalStyles.btnText}>Slet</Text>
+              </Pressable>
+            </View>
+          )}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    backgroundColor: '#fff',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  item: {
-    backgroundColor: '#f9f9f9',
-    padding: 15,
-    marginBottom: 10,
-    borderRadius: 5,
-    borderWidth: 1,
-    borderColor: '#eee',
-  },
+  
   rating: {
     color: '#FF9529',
     fontWeight: 'bold',
-    marginTop: 5,
   },
+  
   emptyText: {
     textAlign: 'center',
     marginTop: 50,

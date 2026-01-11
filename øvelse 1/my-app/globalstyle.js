@@ -60,31 +60,79 @@ export const globalStyles = StyleSheet.create({
   },
 
   // Knapper
+  // Design system
+  primary: '#6C63FF',
+
+  // Knapper
   btn: {
-    backgroundColor: '#000',
-    padding: 16,
-    borderRadius: 8,
+    backgroundColor: '#6C63FF',
+    padding: 14,
+    borderRadius: 10,
     alignItems: 'center',
     marginBottom: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
   },
   btnSecondary: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#000',
+    borderColor: '#6C63FF',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 12,
   },
-  btnLarge: {
-    padding: 18,
-    flexDirection: 'row',
-    justifyContent: 'center',
+  btnDanger: {
+    backgroundColor: '#d32f2f',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 12,
   },
   btnText: {
     color: '#fff',
     fontSize: 16,
-    fontWeight: '500',
-    letterSpacing: 0.5,
+    fontWeight: '600',
+    letterSpacing: 0.4,
   },
   btnTextSecondary: {
-    color: '#000',
+    color: '#6C63FF',
+    fontWeight: '600',
+  },
+
+  // Liste / rækkestilarter
+  listRow: {
+    backgroundColor: '#fff',
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: 12,
+    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#f0f0f0',
+  },
+  listTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#222',
+  },
+  listMeta: {
+    fontSize: 13,
+    color: '#666',
+  },
+  iconSpacing: {
+    marginRight: 10,
+  },
+  badge: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.06)',
+    marginLeft: 8,
   },
 
   // Cards/lister
