@@ -15,7 +15,7 @@ import CountryAdvisories from './screens/CountryAdvisories';
 
 import Login from './screens/Login';
 import Profil from './screens/Profil'; 
-import MyReviews from './screens/MyReviews';
+import MyReviews from './screens/myreviews';
 import Favorites from './screens/favorites';
 
 const Stack = createNativeStackNavigator();
