@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, FlatList } from 'react-native';
 import styles from '../styles';
 import { CONTINENTS } from '../Components/data';
-
+// Hjemmeskærm: Vælg kontinent eller åbn rejsevejledninger
 export default function Home({ navigation }) {
   const renderItem = ({ item }) => (
     <TouchableOpacity

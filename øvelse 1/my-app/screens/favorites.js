@@ -4,6 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { getFavorites, removeFavorite } from '../storage/database';
 import { globalStyles } from '../globalstyle';
 
+// Favoritter-skærm: Vis og fjern favoritter
 export default function Favorites() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,7 +14,7 @@ export default function Favorites() {
       loadFavorites();
     }, [])
   );
-
+// Load favorites from database and handle errors appropriately
   const loadFavorites = async () => {
     try {
       setLoading(true);
@@ -26,7 +27,7 @@ export default function Favorites() {
       setLoading(false);
     }
   };
-
+// Handle removal of a favorite with confirmation alert 
   const handleRemove = (id) => {
     Alert.alert('Fjern fra favoritter', 'Er du sikker?', [
       { text: 'Annuller', onPress: () => {} },
@@ -44,6 +45,7 @@ export default function Favorites() {
     ]);
   };
 
+  // Render the list of favorites or loading/empty states
   return (
     <View style={globalStyles.container}>
       <Text style={globalStyles.titleLarge}>Favoritter</Text>

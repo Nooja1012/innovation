@@ -14,7 +14,7 @@ export default function MyReviews() {
       loadReviews();
     }, [])
   );
-
+// Load reviews from database and handle errors appropriately
   const loadReviews = async () => {
     try {
       setLoading(true);
@@ -27,7 +27,7 @@ export default function MyReviews() {
       setLoading(false);
     }
   };
-
+  // Handle deletion of a review with confirmation alert
   const handleDelete = (item) => {
     Alert.alert('Slet review', 'Er du sikker?', [
       { text: 'Annuller', onPress: () => {} },
@@ -46,7 +46,7 @@ export default function MyReviews() {
       },
     ]);
   };
-
+// Render the list of reviews or loading/empty states
   return (
     <View style={globalStyles.container}>
       <Text style={globalStyles.titleLarge}>Mine reviews</Text>

@@ -5,6 +5,7 @@ import { auth } from '../firebaseConfig';
 import { globalStyles } from '../globalstyle';
 import { migrateFavoritesToDevice, migrateFavoritesFallbackToOwner } from '../storage/database';
 
+// Login-skærm: Log ind, opret konto eller fortsæt som gæst
 export default function Login({ navigation }) {
   const [email, setEmail] = useState('');
   const [pwd, setPwd] = useState('');
@@ -15,7 +16,7 @@ export default function Login({ navigation }) {
     if (!email || !pwd) {
       return Alert.alert('Manglende info', 'Skriv email og kodeord.');
     }
-    
+    // log ind eller opret bruger
     setLoading(true);
     try {
       if (isSignUp) {
@@ -52,6 +53,7 @@ export default function Login({ navigation }) {
     return unsub;
   }, []);
 
+  // render login/signup form with guest option 
   return (
     <View style={globalStyles.containerCentered}>
       <Text style={globalStyles.title}>{isSignUp ? 'Opret konto' : 'Log ind'}</Text>

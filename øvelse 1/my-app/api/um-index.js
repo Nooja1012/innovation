@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-
+// Hent og parse UM rejsevejledninger liste 
 const BASE = 'https://um.dk/rejse-og-ophold/rejse-til-udlandet/rejsevejledninger';
 
 function norm(s='') {
@@ -7,13 +7,14 @@ function norm(s='') {
     .replaceAll('æ','ae').replaceAll('ø','oe').replaceAll('å','aa')
     .replace(/[^\w\s-]/g,'').replace(/\s+/g,' ').trim();
 }
-
+// API handler funktion 
 export default async function handler(req, res) {
   const r = await fetch(BASE, { headers:{'user-agent':'um-index/1.0'} });
   if (!r.ok) return res.status(r.status).json({ error:'um.dk fetch failed' });
   const html = await r.text();
   const $ = cheerio.load(html);
 
+  // udtræk links til rejsevejledninger  
   const items = [];
   $('a[href*="/rejse-og-ophold/rejse-til-udlandet/rejsevejledninger/"]').each((_,a)=>{
     const href = $(a).attr('href') || '';
@@ -22,6 +23,7 @@ export default async function handler(req, res) {
     if (!name || name.length < 2) return;
     if (!/\/rejsevejledninger\/[^/]+$/i.test(href)) return;
 
+    // komplet URL og udtræk slug fra URL
     const url = href.startsWith('http') ? href : new URL(href, BASE).toString();
     const slug = url.split('/').filter(Boolean).pop();
     items.push({ name_da: name, slug, url, name_norm: norm(name) });

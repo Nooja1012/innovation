@@ -3,13 +3,14 @@ import * as cheerio from 'cheerio';
 export default async function handler(req, res) {
   const { slug } = req.query;
   if (!slug) return res.status(400).json({ error:'missing slug' });
-
+// Hent UM-detaljesiden og parse den for relevante oplysninger med cheerio 
   const url = `https://um.dk/rejse-og-ophold/rejse-til-udlandet/rejsevejledninger/${slug}`;
   const r = await fetch(url, { headers:{'user-agent':'um-detail/1.0'} });
   if (!r.ok) return res.status(r.status).json({ error:'um detail fetch failed', url });
   const html = await r.text();
   const $ = cheerio.load(html);
-
+  
+// Hent titel, opdateringsdato, gyldighedsdato og “Generel anbefaling” sektionen
   const title = $('h1').first().text().trim();
   const pageText = $('body').text();
   const updated = pageText.match(/Rejsevejledning opdateret:\s*([0-9.]{10})/i)?.[1] || '';

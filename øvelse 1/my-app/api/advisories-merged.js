@@ -1,4 +1,7 @@
 import Fuse from 'fuse.js';
+//Koden henter lande og UM-data, matcher dem intelligent 
+// (også når navnene ikke er helt ens), samler dem i ét datasæt og returnerer det effektivt med caching.
+
 
 function norm(s=''){return s.toLowerCase()
  .replaceAll('æ','ae').replaceAll('ø','oe').replaceAll('å','aa')

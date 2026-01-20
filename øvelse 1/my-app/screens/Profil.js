@@ -6,6 +6,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { getMyReviewsCount, getFavoritesCount } from '../storage/database';
 import { globalStyles } from '../globalstyle';
 
+// Profil-skærm: Vis brugerinfo, mine reviews, favoritter og log ud
 export default function Profile({ navigation }) {
   const [user, setUser] = useState(null);
   const [counts, setCounts] = useState({ reviews: 0, favorites: 0 });
@@ -16,7 +17,7 @@ export default function Profile({ navigation }) {
     });
     return unsub;
   }, []);
-
+// Load counts of reviews and favorites when screen is focused
   useFocusEffect(
     React.useCallback(() => {
       let mounted = true;
@@ -31,7 +32,7 @@ export default function Profile({ navigation }) {
       return () => { mounted = false; };
     }, [])
   );
-
+// Handle user logout and navigate to Login screen 
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -40,7 +41,7 @@ export default function Profile({ navigation }) {
       console.error('Logout error:', error);
     }
   };
-
+// Render profile screen with user info and navigation options
   return (
     <View style={globalStyles.container}>
       <Text style={globalStyles.title}>Min profil</Text>

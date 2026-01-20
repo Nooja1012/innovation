@@ -2,6 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
+// Koden forbinder appen til Firebase og gør bruger-login og databasen klar til brug i resten af projektet.
 const firebaseConfig = {
   apiKey: "AIzaSyBzprzwzriufPA1yPktxw_yAwi4ITrjU_E",
   authDomain: "knowbeforeyougo-801cd.firebaseapp.com",
@@ -12,6 +13,9 @@ const firebaseConfig = {
   measurementId: "G-592EMWP4XY"
 };
 
+// auth → bruges til login, signup, logout, brugerstatus
+// db → bruges til at læse/skrive data i Firestore
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
